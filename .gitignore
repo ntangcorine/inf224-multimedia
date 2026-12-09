@@ -3,6 +3,8 @@
 *.class
 depend-*
 *.tar.gz
+html/
+latex/
 .vscode/
 desktop.ini
 Thumbs.db
