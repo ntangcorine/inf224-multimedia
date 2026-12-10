@@ -1,5 +1,4 @@
-# Multimedia Set-Top Box - INF224 TP Project
-# Student Name: NTANG MADE Corine Therecia
+# Multimedia Set-Top Box - Academic project
 
 ## Project Overview
 This project implement a C++ application for multimedia files, which can display, play and manage photos, videos and films or groups of these. This application includes a server and a client communicating through the TCP/IP. 
@@ -113,29 +112,6 @@ Start the server (`build\server.exe`), then launch the Swing client (`java -cp b
 - Media playback invokes external `imagej` (`Photo`) or `mpv` (`Video`) if installed on `PATH`.
 - `ccsocket.*`, `tcpserver.*`, and `client.cpp` build on the Telecom Paris `INF224` starter socket library by Eric Lecolinet.
 
-## Questions Answered (TP-C++.html)
-
-- **Step 1 – Startup**: Done
-- **Step 2 – Base class**: Done (`Multimedia`)
-- **Step 3 – Test program**: Done
-- **Step 4 – Photos and videos**: Done (`Photo`, `Video`)
-- **Step 5 – Uniform processing (polymorphism)**: Done
-- **Step 6 – Films and arrays**: Done (`Film`, chapter management)
-- **Step 7 – Object destruction and copy**: Done (safe memory behavior)
-- **Step 8 – Groups**: Done (`Group` management and display)
-- **Step 9 – Automatic memory management**: Done (`shared_ptr`)
-- **Step 10 – Coherent data management**: Done (`Data` with maps)
-- **Step 11 – Client/server**: Done (C++ TCP server + clients)
-- **Step 12 – Serialization/deserialization**: Done (save/load support) with Factory.h to help in deserialization
-- **Step 13 – Error handling**: Partially done 
-
-## Short Answers to Key TP Questions
-
-- **Why can the base class no longer be instantiated?**
-  - Because `playMultimedia()` is polymorphic and implemented in subclasses; the base class acts as an abstract parent.
-
-- **What enables uniform treatment of Photo/Video/Film?**
-  - Runtime polymorphism through pointers to the base class.
 
 - **Why store pointers in collections?**
   - To avoid object slicing and preserve polymorphic behavior.
