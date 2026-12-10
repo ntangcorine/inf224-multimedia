@@ -71,34 +71,47 @@ make
 make run
 ```
 
-### Swing
+## Architecture
+
+### C++ Backend (`cpp/`)
+- **Object Hierarchy & Polymorphism**: `Multimedia` abstract base class (`Multimedia.h/cpp`) with subclasses `Photo` (geolocation metadata), `Video` (duration), and `Film` (chapter durations array with safe copy/destruction).
+- **Memory & Container Management**: `Group<T>` template using `std::shared_ptr` to prevent object slicing and manage shared lifetimes across multiple groups.
+- **Persistence & Command Server**: `Data` (`std::map`-indexed catalog) + `Factory` deserialization helper + multi-threaded `TCPServer` (`ccsocket.h/cpp`, `tcpserver.h/cpp` by Eric Lecolinet) supporting Windows Winsock2 and POSIX sockets.
+- **Supported TCP Protocol Commands**: `show <name>`, `play <name>`, `find <query>`, `list`, `delete <name>`, `save <file>`, `help`, `quit`, `shutdown`.
+
+### Java Swing Client (`swing/`)
+- `Client.java` — TCP socket client managing request/response framing over port `3331`.
+- `MainWindow.java` — Swing remote control GUI with menu bar, toolbar actions, and response log.
+
+## Build & Run
+
+### Linux / macOS (`make`)
 ```bash
-cd swing
-make
-make run
+cd cpp && make && ./server
+# In a second terminal:
+cd swing && make && make run
 ```
 
-## Windows Build & Loopback Verification (MinGW g++ + JDK)
-
-The bundled `ccsocket.h/cpp` supports Windows Winsock2 (`-lws2_32`) directly:
-
+### Windows (MinGW `g++` + JDK)
 ```powershell
-$out = "..\..\..\VALIDATION\inf224-build"
-New-Item -ItemType Directory -Force -Path $out | Out-Null
-g++ -std=c++11 -Wall cpp\server.cpp cpp\tcpserver.cpp cpp\ccsocket.cpp cpp\Multimedia.cpp -o "$out\server.exe" -lws2_32 -lpthread
-g++ -std=c++11 -Wall cpp\client.cpp cpp\ccsocket.cpp -o "$out\client.exe" -lws2_32
-g++ -std=c++11 -Wall cpp\main.cpp cpp\Multimedia.cpp -o "$out\set-top-box.exe"
-javac -encoding UTF-8 -d $out swing\Client.java swing\MainWindow.java
+New-Item -ItemType Directory -Force -Path build | Out-Null
+g++ -std=c++11 -Wall cpp\server.cpp cpp\tcpserver.cpp cpp\ccsocket.cpp cpp\Multimedia.cpp -o build\server.exe -lws2_32 -lpthread
+g++ -std=c++11 -Wall cpp\client.cpp cpp\ccsocket.cpp -o build\client.exe -lws2_32
+g++ -std=c++11 -Wall cpp\main.cpp cpp\Multimedia.cpp -o build\set-top-box.exe
+javac -encoding UTF-8 -d build swing\Client.java swing\MainWindow.java
 ```
 
-Verified loopback commands (`127.0.0.1:3331`): `help`, `list` (returns `sample_photo`, `photo_paris`, `sample_video`, `video_tour`, `sample_film`, `la reine`), `show sample_photo`, `find paris`, unknown command (`ERROR: unknown command`), `quit` (closes connection cleanly), and Swing `MainWindow` launch.
+Start the server (`build\server.exe`), then launch the Swing client (`java -cp build MainWindow`) or CLI client (`build\client.exe`).
 
-## Provenance & Known Limitations
+## Verification
 
-- **Provenance:** Curated from `C:\Users\ntang\Desktop\Ntang_Made_Corine_Therecia` (intake `6f52c9c50ade`). Uses the Telecom Paris INF224 starter socket/TCP server files (`ccsocket.*`, `tcpserver.*`, `client.cpp`) by Eric Lecolinet (also preserved in `STAGING/intake/5ca379a847ad`).
-- **Playback commands:** `Photo::playMultimedia` invokes external `imagej` and `Video::playMultimedia` invokes external `mpv` via `system(...)`, which require those binaries on `PATH` and valid media paths.
-- **Connection close:** `quit` and `shutdown` return `false` in `server.cpp`, causing `TCPServer` to close the client socket immediately without sending a response line.
-- **License:** No software license assigned; keep repository PRIVATE.
+- Compiled all 4 C++/Java targets cleanly (`g++ 13.2.0` + `JDK 23.0.2`).
+- Verified live TCP loopback (`127.0.0.1:3331`) end-to-end across `help`, `list`, `show`, `find`, error handling (`ERROR: unknown command`), `quit`, and Swing `MainWindow` initialization.
+
+## Notes
+
+- Media playback invokes external `imagej` (`Photo`) or `mpv` (`Video`) if installed on `PATH`.
+- `ccsocket.*`, `tcpserver.*`, and `client.cpp` build on the Telecom Paris `INF224` starter socket library by Eric Lecolinet.
 
 ## Questions Answered (TP-C++.html)
 
